@@ -1,4 +1,4 @@
-# A-dockerised-Nexuses-Registry-for-CICD-with-jenkins
+# A-dockerised-Nexus-Registry-for-CICD-with-jenkins
 
 
 A private Docker registry hosted on Sonatype Nexus Repository, run in a container and integrated with Jenkins. Jenkins builds Docker images and pushes them to the registry, and other hosts pull them from it.
