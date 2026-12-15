@@ -1,26 +1,15 @@
-# A-dockerised-Nexus-Registry-for-CICD-with-jenkins
+Nexus-Docker-Registry-CICD: A Dockerised Nexus Private Registry for Jenkins CI/CD Pipelines
 
 
-A private Docker registry hosted on Sonatype Nexus Repository, run in a container and integrated with Jenkins. Jenkins builds Docker images and pushes them to the registry, and other hosts pull them from it.
+A Dockerised Sonatype Nexus private registry integrated with Jenkins to build, store and deploy container images through an automated CI/CD pipeline.
+
 
 
 
 ## Architecture
+
+
 <img width="2048" height="1152" alt="architectural diagram" src="https://github.com/user-attachments/assets/9709327d-595e-490f-83fd-817f4df70eb9" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -29,13 +18,13 @@ A private Docker registry hosted on Sonatype Nexus Repository, run in a containe
 
 Project Description
 
-This demo app shows a simple user profile app set up development and deployment using 
-- index.html with pure js and css styles
-- nodejs backend with express module
-- mongodb for data storage
+A private Docker registry hosted on Sonatype Nexus Repository, run in a container and integrated with Jenkins. Jenkins builds Docker images and pushes them to the registry, and other hosts pull them from it for deployment using 
+- Java as a programming language
+- Apache Maven to build the JAR artifact
 - Docker for containerization
-- Amazon ECR as private repo
-- MongoExpress as DB UI
+- Nexus for artifact repository management
+- Gitlab for version control and source code management
+- Jenkins as a build and test automation tool
 
 
 
@@ -44,9 +33,9 @@ This demo app shows a simple user profile app set up development and deployment 
 ## Prerequisites
 
 - A Linux server with Docker installed eg. an ubuntu droplet
-- Jenkins installed with the Docker CLI available to the `jenkins` user
-- Open ports: `8081` (Nexus UI) and `8083` (Docker registry)
-- At least 4 GB RAM for Nexus
+- Docker installed
+- Open ports: `8081` (Nexus UI), `22` (SSH client) and `8083` (Docker registry)
+- At least 4 GB RAM for Nexus sonatype work files and blob storage 
 
 ## 1. Run Nexus in Docker
 
@@ -92,6 +81,8 @@ Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard
 
 If login still returns `401 Unauthorized`, move the realm higher in the Active list.
 
+
+
 ## 4. Create a CI user
 
 1. Go to **Security → Roles** and create a role with the privileges `nx-repository-view-docker-*-*`.
@@ -113,19 +104,9 @@ If login still returns `401 Unauthorized`, move the realm higher in the Active l
 
 For production, put Nexus behind a reverse proxy with TLS instead.
 
-## 6. Test the login
-
-```bash
-docker login <SERVER_IP>:8083 -u <username>
-```
-
-You should see `Login Succeeded`.
 
 
-<img width="1680" height="1050" alt="nx-usr-account-configured" src="https://github.com/user-attachments/assets/3d5ed1ad-e0a9-4bcc-9d4f-c61e23e52a8e" />
-
-
-## 7. Configure Jenkins
+## 5. Configure Jenkins
 
 1. Go to **Manage Jenkins → Credentials** and add a **Username with password** credential with the ID `nexus-creds`.
 2. Make sure the `jenkins` user can run Docker:
