@@ -32,9 +32,10 @@ A private Docker registry hosted on Sonatype Nexus Repository, run in a containe
 
 ## Prerequisites
 
-- A Linux server with Docker installed eg. an ubuntu droplet
-- Docker installed
-- Open ports: `8081` (Nexus UI), `22` (SSH client) and `8083` (Docker registry)
+- Two (2) Linux Ubuntu servers with Docker installed eg. an ubuntu droplet
+- Open ports: `8080` (Jenkins UI) and `22` (SSH client)  - Jenkins-server 
+- Open ports: `8081` (Nexus UI), `22` (SSH client) and `8083` (Docker registry) - nexus-server
+- Ensure private key has only read only permission for primary user
 - At least 4 GB RAM for Nexus sonatype work files and blob storage 
 
 ## 1. Run Nexus in Docker
@@ -106,7 +107,19 @@ For production, put Nexus behind a reverse proxy with TLS instead.
 
 
 
-## 5. Configure Jenkins
+## 5. Test the login
+
+```bash
+docker login <SERVER_IP>:8083 -u <username>
+```
+
+You should see `Login Succeeded`.
+
+
+<img width="1680" height="1050" alt="nx-usr-account-configured" src="https://github.com/user-attachments/assets/3d5ed1ad-e0a9-4bcc-9d4f-c61e23e52a8e" />
+
+
+## 6. Configure Jenkins
 
 1. Go to **Manage Jenkins → Credentials** and add a **Username with password** credential with the ID `nexus-creds`.
 2. Make sure the `jenkins` user can run Docker:
@@ -167,6 +180,8 @@ docker pull <SERVER_IP>:8083/myapp:<tag>
 | `http: server gave HTTP response to HTTPS client` | Add the registry to `insecure-registries` and restart Docker. |
 | `permission denied` on the Docker socket | Add the `jenkins` user to the `docker` group and restart Jenkins. |
 | Plaintext credentials warning | Configure a Docker credential helper, or run `docker logout` after each job. |
+
+
 
 ## Security notes
 
