@@ -110,23 +110,6 @@ If login still returns `401 Unauthorized`, move the realm higher in the Active l
 
 
 
-## 5. Configure the Docker daemon (HTTP registry)
-
-The registry uses plain HTTP, so mark it as insecure on every host that pushes or pulls:
-
-`vim /etc/docker/daemon.json`
-```json
-{
-  "insecure-registries": ["<SERVER_IP>:8083"]
-}
-```
-
-```bash
-sudo systemctl restart docker
-```
-
-
-<img width="1680" height="1050" alt="nx-usr-account-configured" src="https://github.com/user-attachments/assets/27945020-3ea9-4e3d-bf02-bf325834982f" />
 
 For production, put Nexus behind a reverse proxy with TLS instead.
 
@@ -151,6 +134,28 @@ You should see `Login Succeeded`.
    sudo systemctl restart jenkins
    ```
 
+
+
+## 5. Configure the Docker daemon (HTTP registry)
+
+The registry uses plain HTTP, so mark it as insecure on every host that pushes or pulls:
+
+`vim /etc/docker/daemon.json`
+```json
+{
+  "insecure-registries": ["<SERVER_IP>:8083"]
+}
+```
+
+```bash
+sudo systemctl restart docker
+```
+
+
+<img width="1593" height="175" alt="daemon json vim" src="https://github.com/user-attachments/assets/181006f5-24e7-429a-b7fc-66da3de179a5" />
+
+
+
 ### Freestyle job
 
 Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
@@ -164,35 +169,7 @@ docker push <SERVER_IP>:8083/myapp:${BUILD_NUMBER}
 docker logout <SERVER_IP>:8083
 ```
 
-### Pipeline (Jenkinsfile)
 
-```groovy
-pipeline {
-  agent any
-  environment {
-    REGISTRY = '<SERVER_IP>:8083'
-    IMAGE    = 'myapp'
-  }
-  stages {
-    stage('Build') {
-      steps { sh 'docker build -t $REGISTRY/$IMAGE:$BUILD_NUMBER .' }
-    }
-    stage('Push') {
-      steps {
-        withCredentials([usernamePassword(credentialsId: 'nexus-creds',
-                         usernameVariable: 'NEXUS_USER',
-                         passwordVariable: 'NEXUS_PASS')]) {
-          sh '''
-            echo "$NEXUS_PASS" | docker login -u "$NEXUS_USER" --password-stdin $REGISTRY
-            docker push $REGISTRY/$IMAGE:$BUILD_NUMBER
-            docker logout $REGISTRY
-          '''
-        }
-      }
-    }
-  }
-}
-```
 
 ## 8. Pull an image
 
