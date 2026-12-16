@@ -151,7 +151,7 @@ g. Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a 
 
 <img width="1680" height="1050" alt="environmental variables config" src="https://github.com/user-attachments/assets/486baa09-e668-4ab3-892e-e7a683295ad8" />
 
-h. Then add a **Invoke Maven shell** **under build step**, choose `maven 3.9` and set  `--version` as goal. Repeat the last step with `packgae` as goal, then save changes and **Execute Build Now**
+h. Then add a **Invoke Top-level Maven Targets** **under build step**, choose `maven 3.9` and set  `--version` as goal. Repeat the last step with `packgae` as goal, then save changes and **Execute Build Now**
    
 <img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/de03f2b9-76b6-4999-a1f6-88642447f382" />
 
