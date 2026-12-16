@@ -1,4 +1,4 @@
-<img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/4a583fb8-ccbf-47f3-8750-209e836e8e6d" />Nexus-Docker-Registry-CICD: A Dockerised Nexus Private Registry for Jenkins CI/CD Pipelines
+Nexus-Docker-Registry-CICD: A Dockerised Nexus Private Registry for Jenkins CI/CD Pipelines
 
 
 A Dockerised Sonatype Nexus private registry integrated with Jenkins to build, store and deploy container images through an automated CI/CD pipeline.
@@ -219,7 +219,7 @@ curl https://get.docker.com > dockerinstall && chmod 777 dockerinstall && ./dock
 
 
 
-## 5. Configure the Docker daemon (HTTP registry)
+## 8. Configure the Docker daemon (HTTP registry)
 
 ```bash
 exit
@@ -250,9 +250,13 @@ sudo systemctl restart docker
 
 
 
-## 7. Freestyle job
+## 7. Repeat Freestyle job configuration from previous step
 
-Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. 
+<img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/d742f439-c75a-4bea-9dc9-8d36601c68c9" />
+
+
+Then add an **Execute shell** step:
 
 ```bash
 echo "$NEXUS_PASS" | docker login -u "$NEXUS_USER" --password-stdin <SERVER_IP>:8083
@@ -263,6 +267,10 @@ docker push <SERVER_IP>:8083/myapp:${BUILD_NUMBER}
 docker logout <SERVER_IP>:8083
 ```
 
+
+
+
+<img width="1680" height="1050" alt="Docker image of java app successfully built and pushed by jenkins" src="https://github.com/user-attachments/assets/fc6460f7-6462-4c48-8188-f855804d8c23" />
 
 
 ## 8. Pull an image
