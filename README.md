@@ -209,19 +209,17 @@ curl https://get.docker.com > dockerinstall && chmod 777 dockerinstall && ./dock
 
 ## 8. Configure the Docker daemon (HTTP registry)
 
-```bash
-exit
-curl https://get.docker.com > dockerinstall && chmod 777 dockerinstall && ./dockerinstall
-```
-
 
 The registry uses plain HTTP, so mark it as insecure on every host that pushes or pulls:
 
-`vim /etc/docker/daemon.json`
+`exit
+vim /etc/docker/daemon.json`
 ```json
 {
   "insecure-registries": ["<SERVER_IP>:8083"]
 }
+esc
+:wq!
 ```
 
 ```bash
@@ -252,16 +250,21 @@ Then add an **Execute shell** step:
 echo "$NEXUS_PASS" | docker login -u "$NEXUS_USER" --password-stdin <SERVER_IP>:8083
 
 docker build -t <SERVER_IP>:8083/myapp:${BUILD_NUMBER} .
-
-docker push <SERVER_IP>:8083/myapp:${BUILD_NUMBER}
-
-docker logout <SERVER_IP>:8083
 ```
 
 
+```
+docker push <SERVER_IP>:8083/myapp:${BUILD_NUMBER}
+```
 
+
+```
+docker logout <SERVER_IP>:8083
+```
 
 <img width="1680" height="1050" alt="Docker image of java app successfully built and pushed by jenkins" src="https://github.com/user-attachments/assets/fc6460f7-6462-4c48-8188-f855804d8c23" />
+
+
 
 
 ## 8. Pull an image
