@@ -141,18 +141,25 @@ docker run -d \
 b. Get the initial admin password:
 
 ```bash
-docker inspect jenkins_home
+docker jenkins exec -it bash
 cat /var/jenkins_home/secrets/initialAdminpassword
 ```
 
 c. Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard.
 
 
-2.  Go to **Manage Jenkins → Credentials** and add a **Username with password** credential for  source code management platform such as gitlab  with the ID `jenkins`.
+d.  Go to **Manage Jenkins → Credentials** and add a **Username with password** credential for  source code management platform such as gitlab  as well as CI or Nexus credentials
 
-3. Freestyle job
+e. d.  Go to **Settings → Tools** and complete the **Maven Automatic Installation with the name maven-3.9 and version 3.9.2** 
 
-Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+
+
+## 7. Freestyle job
+
+a. Go to **Manage Jenkins → Create New Freestyle Job** Under ****source code management ****, copy and past the url the gith **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+
+b. Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
    
 
 
