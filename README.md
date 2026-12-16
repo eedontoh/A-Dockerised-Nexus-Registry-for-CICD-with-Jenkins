@@ -1,4 +1,4 @@
-Nexus-Docker-Registry-CICD: A Dockerised Nexus Private Registry for Jenkins CI/CD Pipelines
+<img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/4a583fb8-ccbf-47f3-8750-209e836e8e6d" />Nexus-Docker-Registry-CICD: A Dockerised Nexus Private Registry for Jenkins CI/CD Pipelines
 
 
 A Dockerised Sonatype Nexus private registry integrated with Jenkins to build, store and deploy container images through an automated CI/CD pipeline.
@@ -147,24 +147,85 @@ cat /var/jenkins_home/secrets/initialAdminpassword
 
 c. Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard.
 
-
-d.  Go to **Manage Jenkins → Credentials** and add a **Username with password** credential for  source code management platform such as gitlab  as well as CI or Nexus credentials
+d.  Go to **Settings → Credentials** and add a **Username with password** credential for  source code management platform such as gitlab or github and repeat the same step to add CI or Nexus and docker client credentials
 
 e. d.  Go to **Settings → Tools** and complete the **Maven Automatic Installation with the name maven-3.9 and version 3.9.2** 
 
 
+<img width="1680" height="1050" alt="mvn build tool installation on jenkins" src="https://github.com/user-attachments/assets/4567f3c5-680c-42c0-864f-eb2c2bf4f9aa" />
 
-## 7. Freestyle job
+f. Go to **Manage Jenkins → Create New Freestyle Job** Under ****source code management****, copy and past the url https://github.com/eedontoh/Nexus-Docker-Registry-CICD-A-Dockerised-Nexus-Private-Registry-for-Jenkins-CI-CD-Pipelines.git to clone the java app. **select your github credentials**. 
 
-a. Go to **Manage Jenkins → Create New Freestyle Job** Under ****source code management ****, copy and past the url the gith **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
-enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+<img width="1680" height="1050" alt="Source code mgt config" src="https://github.com/user-attachments/assets/76c3a1f5-f954-4c60-922f-bcfee61e8060" />
 
-b. Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+
+g. Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. 
+
+<img width="1680" height="1050" alt="environmental variables config" src="https://github.com/user-attachments/assets/486baa09-e668-4ab3-892e-e7a683295ad8" />
+
+h. Then add a **Invoke Maven shell** **under build step**, choose `maven 3.9` and set  `--version` as goal. Repeat the last step with `packgae` as goal, then save changes and **Execute Build Now**
    
+<img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/de03f2b9-76b6-4999-a1f6-88642447f382" />
+
+
+## 7. Configure Docker to be available in jenkins
+
+a. A new name named volume is required to make docker commands available in jenkins, so we delete the existing container, create a new a one and attach the existing data in jenkins_home to the new container and a new volume docker.sock 
+
+```bash
+docker stop <jenkins-container-image-ID>
+
+docker rm <jenkins-container-image-ID>
+
+```
+
+b. 
+
+```bash
+docker run -d \
+  --name jenkins \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins/jenkins:lts-jdk25
+```
+
+
+
+c. repeat steps 6 b to h
+
+
+d. enter the new jenkins and set read-write permissions on docker.sock
+```bash
+docker jenkins exec -u 0 -it bash
+chmod 666 /var/run/docker.sock
+```
+
+
+<img width="831" height="292" alt="set permissions on docker sock" src="https://github.com/user-attachments/assets/2d986dbf-c5bd-4da1-9452-afa1d333a1f3" />
+
+e. set up docker commands in jenkins
+
+```bash
+docker jenkins exec -u 0 -it bash
+curl https://get.docker.com > dockerinstall && chmod 777 dockerinstall && ./dockerinstall
+```
+
+
+<img width="831" height="877" alt="set docker commands in jenkins" src="https://github.com/user-attachments/assets/14f14648-8213-45d8-93f4-d32246f4571b" />
+
 
 
 
 ## 5. Configure the Docker daemon (HTTP registry)
+
+```bash
+exit
+curl https://get.docker.com > dockerinstall && chmod 777 dockerinstall && ./dockerinstall
+```
+
 
 The registry uses plain HTTP, so mark it as insecure on every host that pushes or pulls:
 
@@ -178,6 +239,11 @@ The registry uses plain HTTP, so mark it as insecure on every host that pushes o
 ```bash
 sudo systemctl restart docker
 ```
+
+
+<img width="831" height="302" alt="configure docker daemon" src="https://github.com/user-attachments/assets/c1d22eea-9c5a-4412-8d7e-cc03a604723f" />
+
+
 
 
 <img width="1593" height="175" alt="daemon json vim" src="https://github.com/user-attachments/assets/181006f5-24e7-429a-b7fc-66da3de179a5" />
