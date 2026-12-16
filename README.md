@@ -13,10 +13,10 @@ A Dockerised Sonatype Nexus private registry integrated with Jenkins to build, s
 
 
 
-## Project structure
+## Project Description
 
 
-Project Description
+
 
 A private Docker registry hosted on Sonatype Nexus Repository, run in a container and integrated with Jenkins. Jenkins builds Docker images and pushes them to the registry, and other hosts pull them from it for deployment using 
 - Java as a programming language
@@ -55,7 +55,7 @@ docker run -d \
 Get the initial admin password:
 
 ```bash
-docker exec nexus
+docker exec -it nexus /bin/sh
 cat /nexus-data/admin.password
 ```
 
@@ -108,19 +108,7 @@ For production, put Nexus behind a reverse proxy with TLS instead.
 
 
 
-## 5. Test the login
-
-```bash
-docker login <SERVER_IP>:8083 -u <username>
-```
-
-You should see `Login Succeeded`.
-
-
-<img width="1680" height="1050" alt="nx-usr-account-configured" src="https://github.com/user-attachments/assets/3d5ed1ad-e0a9-4bcc-9d4f-c61e23e52a8e" />
-
-
-## 6. Configure Jenkins
+## 5. Configure Jenkins
 
 a. Run Jenkins in Docker
 
@@ -168,9 +156,9 @@ h. Then add a **Invoke Maven shell** **under build step**, choose `maven 3.9` an
 <img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/de03f2b9-76b6-4999-a1f6-88642447f382" />
 
 
-## 7. Configure Docker to be available in jenkins
+## 7. Configure Docker Commands to be available in jenkins
 
-a. A new name named volume is required to make docker commands available in jenkins, so we delete the existing container, create a new a one and attach the existing data in jenkins_home to the new container and a new volume docker.sock 
+a. A new name named volume is required to make docker commands available in jenkins, so we delete the existing container, create a new a one and attach the existing data in jenkins_home to the new container and the new volume docker.sock 
 
 ```bash
 docker stop <jenkins-container-image-ID>
@@ -250,9 +238,11 @@ sudo systemctl restart docker
 
 
 
-## 7. Repeat Freestyle job configuration from previous step
+## 7. Restart stopped docker container, Reconfigure permissions on docker.sock file and Repeat Freestyle job configuration from previous steps
 
 Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. 
+
+
 <img width="1680" height="1050" alt="build steps configs" src="https://github.com/user-attachments/assets/d742f439-c75a-4bea-9dc9-8d36601c68c9" />
 
 
@@ -262,6 +252,7 @@ Then add an **Execute shell** step:
 echo "$NEXUS_PASS" | docker login -u "$NEXUS_USER" --password-stdin <SERVER_IP>:8083
 
 docker build -t <SERVER_IP>:8083/myapp:${BUILD_NUMBER} .
+
 docker push <SERVER_IP>:8083/myapp:${BUILD_NUMBER}
 
 docker logout <SERVER_IP>:8083
