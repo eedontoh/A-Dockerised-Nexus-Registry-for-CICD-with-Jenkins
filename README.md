@@ -32,11 +32,11 @@ A private Docker registry hosted on Sonatype Nexus Repository, run in a containe
 
 ## Prerequisites
 
-- Two (2) Linux Ubuntu servers with Docker installed eg. an ubuntu droplet
+- Two (2) Linux Ubuntu instances with Docker installed eg. an ubuntu droplet
 - Open ports: `8080` (Jenkins UI) and `22` (SSH client)  - Jenkins-server 
 - Open ports: `8081` (Nexus UI), `22` (SSH client) and `8083` (Docker registry) - nexus-server
 - Ensure private key has only read only permission for primary user
-- At least 4 GB RAM for Nexus sonatype work files and blob storage 
+- At least 4 GB RAM on each server for Nexus sonatype work files and jenkins jobs  
 
 ## 1. Run Nexus in Docker
 
@@ -55,7 +55,8 @@ docker run -d \
 Get the initial admin password:
 
 ```bash
-docker exec nexus cat /nexus-data/admin.password
+docker exec nexus
+cat /nexus-data/admin.password
 ```
 
 Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard.
@@ -121,12 +122,38 @@ You should see `Login Succeeded`.
 
 ## 6. Configure Jenkins
 
-1. Go to **Manage Jenkins → Credentials** and add a **Username with password** credential with the ID `nexus-creds`.
-2. Make sure the `jenkins` user can run Docker:
-   ```bash
-   sudo usermod -aG docker jenkins
-   sudo systemctl restart jenkins
-   ```
+a. Run Jenkins in Docker
+
+```bash
+docker run -d \
+  --name jenkins \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  jenkins/jenkins:lts-jdk25
+```
+
+
+<img width="1339" height="219" alt="dockerise jenkins" src="https://github.com/user-attachments/assets/13592fe6-1669-4798-bb1b-628d5ff75ceb" />
+
+
+b. Get the initial admin password:
+
+```bash
+docker inspect jenkins_home
+cat /var/jenkins_home/secrets/initialAdminpassword
+```
+
+c. Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard.
+
+
+2.  Go to **Manage Jenkins → Credentials** and add a **Username with password** credential for  source code management platform such as gitlab  with the ID `jenkins`.
+
+3. Freestyle job
+
+Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
+   
 
 
 
@@ -150,7 +177,7 @@ sudo systemctl restart docker
 
 
 
-### Freestyle job
+## 7. Freestyle job
 
 Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. Then add an **Execute shell** step:
 
