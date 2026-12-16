@@ -83,6 +83,7 @@ Open `http://<SERVER_IP>:8081`, sign in as `admin` and complete the setup wizard
 
 If login still returns `401 Unauthorized`, move the realm higher in the Active list.
 
+<img width="1680" height="1050" alt="Docker Bearer Token Realm Configured" src="https://github.com/user-attachments/assets/91232a54-56ff-4f8c-b7a9-dcf7da2ec443" />
 
 
 ## 4. Create a CI user
@@ -232,11 +233,14 @@ sudo systemctl restart docker
 
 
 
-<img width="1593" height="175" alt="daemon json vim" src="https://github.com/user-attachments/assets/181006f5-24e7-429a-b7fc-66da3de179a5" />
 
 
 
 ## 7. Restart stopped docker container, Reconfigure permissions on docker.sock file and Repeat Freestyle job configuration from previous steps
+
+
+<img width="1593" height="175" alt="daemon json vim" src="https://github.com/user-attachments/assets/181006f5-24e7-429a-b7fc-66da3de179a5" />
+
 
 Under **Build Environment**, enable **Use secret text(s) or file(s)**. Add a *Username and password (separated)* binding with the variables `NEXUS_USER` and `NEXUS_PASS`, using `nexus-creds`. 
 
@@ -272,6 +276,13 @@ docker logout <SERVER_IP>:8083
 ```bash
 docker pull <SERVER_IP>:8083/myapp:<tag>
 ```
+
+
+
+
+<img width="1680" height="1050" alt="Published on app on Nexus Docker Hosted Registry" src="https://github.com/user-attachments/assets/7896638e-efb8-4aff-a71b-0f82f73d7228" />
+
+
 
 ## Troubleshooting
 
