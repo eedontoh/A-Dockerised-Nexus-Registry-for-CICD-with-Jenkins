@@ -283,6 +283,12 @@ docker pull <SERVER_IP>:8083/myapp:<tag>
 <img width="1680" height="1050" alt="Published on app on Nexus Docker Hosted Registry" src="https://github.com/user-attachments/assets/7896638e-efb8-4aff-a71b-0f82f73d7228" />
 
 
+## 9. Clean Up and Delete your 2 Ubuntu droplets
+
+1. Go to the running droplets page
+2. Open the Droplet's **More** menu and click **Destroy**.
+3. Confirm the deletion.
+
 
 ## Troubleshooting
 
