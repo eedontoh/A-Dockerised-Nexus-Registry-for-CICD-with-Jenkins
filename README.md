@@ -143,7 +143,7 @@ e. d.  Go to **Settings → Tools** and complete the **Maven Automatic Installat
 
 <img width="1680" height="1050" alt="mvn build tool installation on jenkins" src="https://github.com/user-attachments/assets/4567f3c5-680c-42c0-864f-eb2c2bf4f9aa" />
 
-f. Go to **Manage Jenkins → Create New Freestyle Job** Under ****source code management****, copy and past the url https://github.com/eedontoh/Nexus-Docker-Registry-CICD-A-Dockerised-Nexus-Private-Registry-for-Jenkins-CI-CD-Pipelines.git to clone the java app. **select your github credentials**. 
+f. Go to **Manage Jenkins → Create New Freestyle Job** Under ****source code management****, copy and past the url https://github.com/eedontoh/Nexus-Docker-Registry-CICD-A-Dockerised-Nexus-Private-Registry-for-Jenkins-CI-CD-Pipelines.git to clone the java app. **select your github credentials and set branch to jenkins-jobs**. 
 
 <img width="1680" height="1050" alt="Source code mgt config" src="https://github.com/user-attachments/assets/76c3a1f5-f954-4c60-922f-bcfee61e8060" />
 
